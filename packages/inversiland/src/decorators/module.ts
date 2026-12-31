@@ -1,5 +1,6 @@
 import { defineMetadata } from "@inversiland/metadata";
 
+import onModuleDefined from "../hotReload/onModuleDefined";
 import ModuleContainer from "../modules/ModuleContainer";
 import { Newable } from "../types";
 import ModuleMetadata, { ModuleMetadataArgs } from "../types/ModuleMetadata";
@@ -37,5 +38,7 @@ export default function module({
         );
       }
     }
+
+    onModuleDefined(target);
   };
 }

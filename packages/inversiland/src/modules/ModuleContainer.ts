@@ -2,6 +2,9 @@ import { Container, interfaces } from "@inversiland/inversify";
 
 import bindProviderToContainer from "../binding/bindProviderToContainer";
 import { IMPORTED_TAG, PROVIDED_TAG } from "../constants";
+import { recordBindings } from "../hotReload/bindingRegistry";
+import isHotReloadEnabled from "../hotReload/isHotReloadEnabled";
+import { usageMiddleware } from "../hotReload/usageTracker";
 import Inversiland from "../inversiland/Inversiland";
 import { debugMiddleware } from "../middlewares";
 import { Provider } from "../types";
@@ -15,6 +18,7 @@ export default class ModuleContainer {
   constructor() {
     (this.container = Inversiland.globalContainer.createChild()),
       this.container.applyMiddleware(debugMiddleware);
+    isHotReloadEnabled() && this.container.applyMiddleware(usageMiddleware);
   }
 
   get innerContainer() {
@@ -63,11 +67,13 @@ export default class ModuleContainer {
     metadata?: interfaces.Metadata,
     newConstraint?: interfaces.ConstraintFunction
   ) {
-    this.container.copyBindings(
-      container.container,
-      serviceIdentifiers,
-      metadata,
-      newConstraint
+    recordBindings(this.container, serviceIdentifiers, undefined, () =>
+      this.container.copyBindings(
+        container.container,
+        serviceIdentifiers,
+        metadata,
+        newConstraint
+      )
     );
   }
 
