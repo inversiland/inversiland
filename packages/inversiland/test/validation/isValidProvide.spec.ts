@@ -17,6 +17,13 @@ describe("isValidProvide", () => {
     expect(isValidProvide(TestClass)).toBe(true);
   });
 
+  it("Should return true if value is a class compiled to a function.", () => {
+    // Hermes (React Native) and transpilers don't keep the "class" keyword.
+    const CompiledClass = function CompiledClass() {};
+
+    expect(isValidProvide(CompiledClass)).toBe(true);
+  });
+
   it("Should return false if value is not a string or symbol.", () => {
     expect(isValidProvide(undefined)).toBe(false);
     expect(isValidProvide(null)).toBe(false);
