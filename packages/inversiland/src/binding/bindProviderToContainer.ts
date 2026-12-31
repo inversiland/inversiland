@@ -1,6 +1,8 @@
 import { Container } from "@inversiland/inversify";
 
 import providedConstraint from "../constraints/providedConstraint";
+import { recordBindings } from "../hotReload/bindingRegistry";
+import preventRefreshBoundary from "../hotReload/preventRefreshBoundary";
 import inversilandOptions from "../inversiland/inversilandOptions";
 import messagesMap from "../messages/messagesMap";
 import { Provider } from "../types";
@@ -21,6 +23,22 @@ import isValueProvider from "../validation/isValueProvider";
 import bindScope from "./bindScope";
 
 export default function bindProviderToContainer(
+  provider: Provider,
+  container: Container,
+  resolutionContainer?: Container
+) {
+  const useClass = isNewable(provider)
+    ? (provider as NewableProvider)
+    : (provider as ClassProvider).useClass;
+  const provide = (provider as ClassProvider).provide ?? useClass;
+
+  isNewable(useClass) && preventRefreshBoundary(useClass);
+  recordBindings(container, [provide], provider, () =>
+    bindProvider(provider, container, resolutionContainer)
+  );
+}
+
+function bindProvider(
   provider: Provider,
   container: Container,
   resolutionContainer?: Container

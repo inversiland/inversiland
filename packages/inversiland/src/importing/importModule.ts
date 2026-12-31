@@ -3,6 +3,8 @@ import { defineMetadata } from "@inversiland/metadata";
 import bindProviderToContainer from "../binding/bindProviderToContainer";
 import { MODULE_IS_BOUND_KEY } from "../constants";
 import createExportedProviderRef from "../exporting/createExportedProviderRef";
+import { recordModule } from "../hotReload/bindingRegistry";
+import preventRefreshBoundary from "../hotReload/preventRefreshBoundary";
 import Inversiland from "../inversiland/Inversiland";
 import messagesMap from "../messages/messagesMap";
 import { getModuleMetadata } from "../metadata/getModuleMetadata";
@@ -40,13 +42,15 @@ function importRootModule(Module: NewableModule) {
   const metadata = getModuleMetadata(Module);
 
   if (!metadata.isBound) {
-    bindImportsToModule(Module, metadata.imports);
+    recordModule(Module, () => {
+      bindImportsToModule(Module, metadata.imports);
 
-    for (const provider of metadata.providers.concat(
-      ...metadata.globalProviders
-    )) {
-      bindProviderToContainer(provider, Inversiland.globalContainer);
-    }
+      for (const provider of metadata.providers.concat(
+        ...metadata.globalProviders
+      )) {
+        bindProviderToContainer(provider, Inversiland.globalContainer);
+      }
+    });
 
     defineMetadata(MODULE_IS_BOUND_KEY, true, Module.prototype);
 
@@ -59,19 +63,22 @@ function importChildModule(Module: NewableModule): ExportedProviderRef[] {
   const exportedProviderRefs: ExportedProviderRef[] = [];
 
   if (!metadata.isBound) {
-    bindImportsToModule(Module, metadata.imports);
+    recordModule(Module, () => {
+      bindImportsToModule(Module, metadata.imports);
 
-    for (const globalProvider of metadata.globalProviders) {
-      bindProviderToContainer(
-        globalProvider,
-        Inversiland.globalContainer,
-        metadata.container.innerContainer
-      );
-    }
+      for (const globalProvider of metadata.globalProviders) {
+        bindProviderToContainer(
+          globalProvider,
+          Inversiland.globalContainer,
+          metadata.container.innerContainer
+        );
+      }
 
-    for (const provider of metadata.providers) {
-      metadata.container.bindProvider(provider);
-    }
+      for (const provider of metadata.providers) {
+        metadata.container.bindProvider(provider);
+      }
+    });
+    preventRefreshBoundary(Module);
 
     defineMetadata(MODULE_IS_BOUND_KEY, true, Module.prototype);
 

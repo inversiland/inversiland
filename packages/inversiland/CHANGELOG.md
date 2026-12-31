@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Support for Fast Refresh in React Native. See [React Native](https://github.com/inversiland/inversiland/blob/master/documentation/ReactNative.md).
+
 ### Changed
 
 - Binding a provider that doesn't match any provider type now throws instead of being silently ignored.

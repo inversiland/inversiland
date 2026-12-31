@@ -1,6 +1,9 @@
 import { Container } from "@inversiland/inversify";
 
 import unbindModule from "../binding/unbindModule";
+import { forgetAllModules } from "../hotReload/bindingRegistry";
+import isHotReloadEnabled from "../hotReload/isHotReloadEnabled";
+import { forgetAllUsages, usageMiddleware } from "../hotReload/usageTracker";
 import importModule from "../importing/importModule";
 import messagesMap from "../messages/messagesMap";
 import { getModuleMetadata } from "../metadata/getModuleMetadata";
@@ -64,6 +67,9 @@ export default class Inversiland {
 
     await Inversiland.globalContainer.unbindAllAsync();
 
+    forgetAllModules();
+    forgetAllUsages();
+
     Object.assign(Inversiland.state, {
       isRunning: false,
       rootModule: undefined,
@@ -97,3 +103,5 @@ export default class Inversiland {
 }
 
 Inversiland.globalContainer.applyMiddleware(debugMiddleware);
+isHotReloadEnabled() &&
+  Inversiland.globalContainer.applyMiddleware(usageMiddleware);

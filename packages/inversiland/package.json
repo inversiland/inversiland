@@ -43,9 +43,20 @@
     "test": "jest --coverage && jest-coverage-badges --input ./coverage/coverage-summary.json --output ./assets/badges/coverage"
   },
   "dependencies": {
-    "@inversiland/metadata": "0.2.5",
-    "@inversiland/inversify": "6.1.5",
     "@inversiland/common": "1.4.0",
+    "@inversiland/inversify": "6.1.5",
+    "@inversiland/metadata": "0.2.5",
     "reflect-metadata": "^0.2.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/plugin-proposal-decorators": "^7.25.0",
+    "@react-native/babel-preset": "0.88.2",
+    "babel-plugin-transform-typescript-metadata": "0.4.0",
+    "metro-runtime": "0.88.2",
+    "mobx": "7.1.11",
+    "react": "19.3.1",
+    "react-refresh": "0.19.0",
+    "react-test-renderer": "19.3.1"
   }
 }
