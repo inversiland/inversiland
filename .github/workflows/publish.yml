@@ -18,8 +18,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
+          # Without registry-url: it writes an .npmrc that needs a token, and Yarn fails without it.
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - name: Check that the tag matches the inversiland version
         env:
           TAG: ${{ github.event.release.tag_name }}
