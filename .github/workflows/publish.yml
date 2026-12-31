@@ -1,31 +1,37 @@
-name: Test, Build and Publish
+name: Publish
 
+# npm trusts this workflow by its file name: renaming it breaks publishing.
 on:
   release:
-    types: [created]
-  workflow_dispatch:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing (OIDC), no token needed
+
+concurrency: publish
 
 jobs:
-  test-build-and-publish:
+  publish:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20.x"
-          registry-url: "https://registry.npmjs.org"
-          always-auth: true
-      - name: Install
-        run: yarn
-      - name: Test
-        run: yarn test:inversiland
-      - name: Build
-        run: yarn build:inversiland
-      - name: Publish
-        working-directory: packages/inversiland
-        run: npm publish
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches the inversiland version
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="v$(node -p "require('./packages/inversiland/package.json').version")"
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::Release tag is $TAG but packages/inversiland is $version"
+            exit 1
+          fi
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn build
+      - run: yarn test
+      - name: Publish the versions that are not on npm yet
+        run: bash scripts/publish.sh
