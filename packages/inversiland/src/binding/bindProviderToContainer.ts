@@ -2,6 +2,7 @@ import { Container } from "@inversiland/inversify";
 
 import providedConstraint from "../constraints/providedConstraint";
 import inversilandOptions from "../inversiland/inversilandOptions";
+import messagesMap from "../messages/messagesMap";
 import { Provider } from "../types";
 import {
   AsyncFactoryProvider,
@@ -92,5 +93,7 @@ export default function bindProviderToContainer(
     container
       .bind(existingProvider.provide, resolutionContainer)
       .toService(existingProvider.useExisting);
+  } else {
+    throw new Error(messagesMap.unknownProviderType);
   }
 }

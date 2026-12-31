@@ -2,6 +2,7 @@ import { Container, injectable } from "@inversiland/inversify";
 
 import bindProviderToContainer from "../../src/binding/bindProviderToContainer";
 import { PROVIDED_TAG } from "../../src/constants";
+import messagesMap from "../../src/messages/messagesMap";
 import {
   AsyncFactoryProvider,
   ClassProvider,
@@ -183,5 +184,34 @@ describe("bindProviderToContainer", () => {
     expect(
       container.getTagged("TestServiceAlias", PROVIDED_TAG, true)
     ).toBeInstanceOf(TestClass);
+  });
+
+  it("Should bind a ClassProvider whose provide is a class compiled to a function.", () => {
+    @injectable()
+    class CompiledClass {
+      // What Hermes prints for any class.
+      static toString() {
+        return "function CompiledClass() { [bytecode] }";
+      }
+    }
+    const container = new Container();
+
+    bindProviderToContainer(
+      { provide: CompiledClass, useClass: CompiledClass },
+      container
+    );
+
+    expect(
+      container.getTagged(CompiledClass, PROVIDED_TAG, true)
+    ).toBeInstanceOf(CompiledClass);
+  });
+
+  it("Should throw if the provider doesn't match any type.", () => {
+    expect(() =>
+      bindProviderToContainer(
+        { provide: TestClassToken } as unknown as ClassProvider,
+        new Container()
+      )
+    ).toThrow(messagesMap.unknownProviderType);
   });
 });
